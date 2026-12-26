@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cozy Cuboid Hub</title>
+<style>
+  :root{--peach:#ffe5d4;--mint:#d7f5e8;--lilac:#e6dcff;--sky:#d6ecff;--butter:#fff3c4;--ink:#3b3550;--soft:#7d7796;--pink:#ff7aa2;--card:#ffffffcc;--line:#ece6f7}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Nunito","Segoe UI",system-ui,sans-serif;color:var(--ink);min-height:100vh;
+    background:linear-gradient(135deg,var(--peach),var(--lilac) 45%,var(--sky));background-attachment:fixed}
+  .navbar{display:flex;align-items:center;gap:16px;padding:16px 26px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px}
+  .logo .cube{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--pink),#ffb36b);box-shadow:4px 4px 0 #3b355022}
+  .navbar .sp{flex:1}
+  .pill{background:#fff;border:0;border-radius:999px;padding:9px 16px;font-family:inherit;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer;box-shadow:0 2px 0 #0001}
+  .pill.dark{background:var(--ink);color:#fff}
+  .pill:hover{transform:translateY(-1px)}
+  .search{background:#fff;border:0;border-radius:999px;padding:10px 16px;width:260px;font-family:inherit;outline:none}
+  .shell{display:grid;grid-template-columns:230px 1fr 250px;gap:18px;padding:8px 22px 40px;max-width:1300px;margin:0 auto}
+  .card{background:var(--card);backdrop-filter:blur(6px);border-radius:22px;padding:18px;box-shadow:0 8px 24px #3b35500f;border:2px solid #fff}
+  .cat{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;cursor:pointer;font-weight:700;margin-bottom:4px}
+  .cat:hover{background:#fff}
+  .cat.on{background:var(--ink);color:#fff}
+  .cat .dot{width:12px;height:12px;border-radius:50%}
+  .cat small{margin-left:auto;opacity:.6;font-weight:600}
+  .sec{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;color:var(--soft);font-weight:900;margin:8px 6px 10px}
+  .sorts{display:flex;gap:8px;margin-bottom:14px}
+  .sorts button{border:0;background:#fff;padding:8px 14px;border-radius:999px;font-family:inherit;font-weight:800;font-size:13px;color:var(--soft);cursor:pointer}
+  .sorts button.on{background:var(--pink);color:#fff}
+  .post{display:grid;grid-template-columns:54px 1fr;gap:14px;background:#fff;border-radius:20px;padding:16px;margin-bottom:14px;cursor:pointer;box-shadow:0 4px 12px #3b35500d;transition:transform .15s}
+  .post:hover{transform:translateY(-2px) rotate(-.2deg)}
+  .votes{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:900}
+  .votes button{border:0;background:var(--butter);width:34px;height:30px;border-radius:10px;cursor:pointer;font-size:14px}
+  .votes button.up.on{background:var(--mint)}
+  .post h3{margin:0 0 6px;font-size:18px}
+  .meta{font-size:13px;color:var(--soft);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .chip{font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.5px}
+  .r-owner{background:#ffd0dd;color:#8a1f45}.r-mod{background:var(--lilac);color:#4d2fa3}.r-builder{background:var(--mint);color:#17603d}.r-member{background:var(--sky);color:#245a86}.r-new{background:var(--butter);color:#7a5a00}
+  .avatar{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;font-weight:900;color:#fff;margin-right:6px;vertical-align:middle}
+  .detail{background:#fff;border-radius:24px;padding:26px;box-shadow:0 10px 30px #3b35501a}
+  .detail h2{margin:6px 0 10px;font-size:28px}
+  .detail .body{font-size:17px;line-height:1.7;white-space:pre-wrap;margin:14px 0}
+  .reply{background:var(--peach);border-radius:18px;padding:14px 16px;margin-top:12px}
+  .reply.b{background:var(--mint)}
+  .composer{background:#fff;border-radius:20px;padding:16px;margin-top:18px;box-shadow:0 4px 14px #3b35500f}
+  .composer input,.composer textarea,.modal input,.modal textarea,.modal select{width:100%;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-family:inherit;font-weight:600;font-size:15px;margin:6px 0 12px;outline:none;background:#fdfcff}
+  .composer input:focus,.composer textarea:focus,.modal input:focus,.modal textarea:focus{border-color:var(--pink)}
+  .big{background:var(--pink);color:#fff;border:0;border-radius:999px;padding:12px 22px;font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 4px 0 #c94f78}
+  .big:active{transform:translateY(2px);box-shadow:0 2px 0 #c94f78}
+  .back{font-weight:800;color:var(--soft);cursor:pointer;margin-bottom:12px;display:inline-block}
+  .stat{display:flex;justify-content:space-between;padding:10px 4px;font-weight:700;border-bottom:2px dashed var(--line)}
+  .stat b{color:var(--pink)}
+  .people{display:flex;align-items:center;gap:10px;padding:8px 2px;cursor:pointer;border-radius:12px}
+  .people:hover{background:#fff}
+  .people small{display:block;color:var(--soft);font-weight:700}
+  .modal-bg{position:fixed;inset:0;background:#3b355040;display:none;align-items:center;justify-content:center;z-index:9}
+  .modal-bg.open{display:flex}
+  .modal{background:#fff;border-radius:26px;padding:24px;width:min(460px,92vw);box-shadow:0 20px 50px #3b355040}
+  .modal h3{margin:0 0 6px;font-size:22px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:800;display:none}
+  @media(max-width:920px){.shell{grid-template-columns:1fr}.search{width:160px}}
+</style>
+</head>
+<body>
+<div class="navbar">
+  <div class="logo"><div class="cube"></div>Cozy Cuboid</div>
+  <div class="sp"></div>
+  <input class="search" id="q" placeholder="Search the hub..." />
+  <button class="pill" id="home">Home</button>
+  <button class="pill dark" id="newBtn">+ Post</button>
+</div>
+
+<div class="shell">
+  <aside class="card" id="left"></aside>
+  <main id="main"></main>
+  <aside class="card" id="right"></aside>
+</div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3>New post</h3>
+    <p class="meta">Pick a room, write something kind, hit post.</p>
+    <label class="meta">Room</label>
+    <select id="mRoom"></select>
+    <label class="meta">Title</label>
+    <input id="mTitle" maxlength="100"/>
+    <label class="meta">What's on your mind?</label>
+    <textarea id="mBody" rows="5"></textarea>
+    <label class="meta">Your name</label>
+    <input id="mName" maxlength="20" placeholder="cozy_name"/>
+    <div style="display:flex;justify-content:flex-end;gap:10px">
+      <button class="pill" id="mCancel">Cancel</button>
+      <button class="big" id="mPost">Post it</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const ROOMS=[
+  {id:"all",name:"Everything",color:"#7d7796"},
+  {id:"help",name:"Help Desk",color:"#ff7aa2"},
+  {id:"show",name:"Show & Tell",color:"#7fd6a8"},
+  {id:"ideas",name:"Ideas Lab",color:"#a98bff"},
+  {id:"lounge",name:"The Lounge",color:"#6fb7ff"},
+  {id:"swap",name:"Swap Shop",color:"#ffb36b"}
+];
+const PEOPLE={
+  mooncake:{role:"owner",label:"Owner",c:"#ff7aa2"},
+  pastel_pixel:{role:"mod",label:"Moderator",c:"#a98bff"},
+  BuildBean:{role:"builder",label:"Builder",c:"#7fd6a8"},
+  tofu_tower:{role:"member",label:"Member",c:"#6fb7ff"},
+  sprinkle:{role:"new",label:"Newcomer",c:"#ffb36b"},
+  yarn_wizard:{role:"builder",label:"Builder",c:"#7fd6a8"},
+  noodle_nook:{role:"member",label:"Member",c:"#6fb7ff"}
+};
+let posts=[
+ {id:1,room:"help",title:"Why does my door keep falling off the frame?",by:"sprinkle",body:"I anchored everything but the door still drops after a minute. Any tips for hinges?",votes:12,mine:0,replies:[{by:"BuildBean",text:"Weld the hinge to the frame with a small weld or anchor the hinge pin, not the door."},{by:"tofu_tower",text:"Also check that the door's mass is not too heavy for the hinge."}]},
+ {id:2,room:"show",title:"My cozy cafe, finished at last!",by:"BuildBean",body:"Two weeks, 38 chairs, and one very stubborn espresso machine. Lighting is all warm bulbs.",votes:87,mine:0,replies:[{by:"yarn_wizard",text:"The window frames are adorable."},{by:"noodle_nook",text:"I want that espresso machine in my house."}]},
+ {id:3,room:"ideas",title:"What if the hub had a weekly theme vote?",by:"pastel_pixel",body:"Each week we vote on a build theme. Winner gets a shout out on the front page. Thoughts?",votes:34,mine:0,replies:[{by:"mooncake",text:"Love this! Let's test it in January."}]},
+ {id:4,room:"lounge",title:"Hello from a new player! Say hi :)",by:"sprinkle",body:"Just joined. Excited to learn from everyone here.",votes:19,mine:0,replies:[]},
+ {id:5,room:"swap",title:"Swapping 40 mint tiles for 40 butter tiles",by:"yarn_wizard",body:"Free swap, no coins. Message me or reply with a photo of your stock.",votes:8,mine:0,replies:[]},
+ {id:6,room:"help",title:"Tips for a cozy color palette?",by:"noodle_nook",body:"I keep using too many colors. How do you pick three that work together?",votes:22,mine:0,replies:[{by:"BuildBean",text:"Pick one main color, one soft neutral, and one bright accent. That's it!"}]},
+];
+let nextId=30, state={room:"all",sort:"hot",q:"",open:null};
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const person=n=>PEOPLE[n]||{role:"new",label:"Newcomer",c:"#ffb36b"};
+const chip=n=>{const p=person(n);return `<span class="chip r-${p.role}">${p.label}</span>`};
+const av=n=>`<span class="avatar" style="background:${person(n).c}">${esc(n[0].toUpperCase())}</span>`;
+const roomOf=id=>ROOMS.find(r=>r.id===id)||ROOMS[0];
+
+function left(){
+  document.getElementById("left").innerHTML=`<div class="sec">Rooms</div>`+ROOMS.map(r=>{
+    const n=r.id==="all"?posts.length:posts.filter(p=>p.room===r.id).length;
+    return `<div class="cat ${state.room===r.id?"on":""}" data-r="${r.id}"><span class="dot" style="background:${r.color}"></span>${esc(r.name)}<small>${n}</small></div>`;
+  }).join("")+`<div class="sec" style="margin-top:18px">Guidelines</div>
+    <div class="meta" style="line-height:1.8;font-size:14px">Be kind &middot; Credit builders &middot; No real-money trades &middot; Keep help threads on topic</div>`;
+  document.querySelectorAll("#left .cat").forEach(el=>el.onclick=()=>{state.room=el.dataset.r;state.open=null;render();});
+}
+
+function right(){
+  const replies=posts.reduce((a,p)=>a+p.replies.length,0);
+  const votes=posts.reduce((a,p)=>a+p.votes,0);
+  document.getElementById("right").innerHTML=`<div class="sec">This week</div>
+    <div class="stat">Posts <b>${posts.length}</b></div>
+    <div class="stat">Replies <b>${replies}</b></div>
+    <div class="stat">Hearts <b>${votes}</b></div>
+    <div class="sec" style="margin-top:18px">Neighbors</div>
+    ${Object.entries(PEOPLE).map(([n,p])=>`<div class="people" data-u="${esc(n)}">${av(n)}<div><b>${esc(n)}</b><small>${p.label}</small></div></div>`).join("")}`;
+  document.querySelectorAll("[data-u]").forEach(el=>el.onclick=()=>{
+    const n=el.dataset.u; const count=posts.filter(p=>p.by===n).length;
+    flash(`${n} · ${person(n).label} · ${count} posts`);
+  });
+}
+
+function list(){
+  let items=posts.filter(p=>(state.room==="all"||p.room===state.room)&&
+    (!state.q||(p.title+p.body+p.by).toLowerCase().includes(state.q)));
+  items = state.sort==="new" ? items.sort((a,b)=>b.id-a.id)
+        : state.sort==="top" ? items.sort((a,b)=>b.votes-a.votes)
+        : items.sort((a,b)=>(b.votes+b.replies.length*2)-(a.votes+a.replies.length*2));
+  const room=roomOf(state.room);
+  return `<div style="display:flex;align-items:center;justify-content:space-between;margin:4px 4px 14px;flex-wrap:wrap;gap:10px">
+    <h2 style="margin:0;font-size:26px">${esc(room.name)}</h2>
+    <div class="sorts">${["hot","new","top"].map(s=>`<button class="${state.sort===s?"on":""}" data-s="${s}">${s[0].toUpperCase()+s.slice(1)}</button>`).join("")}</div>
+  </div>`+(items.length?items.map(p=>`
+    <div class="post" data-p="${p.id}">
+      <div class="votes"><button class="up ${p.mine>0?"on":""}" data-v="${p.id}" data-d="1">&#9829;</button>${p.votes}</div>
+      <div>
+        <h3>${esc(p.title)}</h3>
+        <div class="meta">${av(p.by)}${esc(p.by)} ${chip(p.by)} &middot; ${esc(roomOf(p.room).name)} &middot; ${p.replies.length} replies</div>
+      </div>
+    </div>`).join(""):`<div class="card" style="text-align:center;font-weight:800">Nothing here yet. Be the first to post!</div>`);
+}
+
+function detail(id){
+  const p=posts.find(x=>x.id===id); if(!p) return list();
+  return `<span class="back" id="back">&larr; back to ${esc(roomOf(p.room).name)}</span>
+  <div class="detail">
+    <div class="meta">${av(p.by)}${esc(p.by)} ${chip(p.by)} &middot; ${esc(roomOf(p.room).name)}</div>
+    <h2>${esc(p.title)}</h2>
+    <div class="body">${esc(p.body)}</div>
+    <div class="meta">&#9829; ${p.votes} hearts</div>
+  </div>
+  <h3 style="margin:22px 4px 6px">${p.replies.length} replies</h3>
+  ${p.replies.map((r,i)=>`<div class="reply ${i%2?"b":""}"><div class="meta">${av(r.by)}<b>${esc(r.by)}</b> ${chip(r.by)}</div><div style="margin-top:8px;font-size:16px;line-height:1.5">${esc(r.text)}</div></div>`).join("")}
+  <div class="composer"><input id="rn" maxlength="20" placeholder="Your name"/><textarea id="rt" rows="3" placeholder="Share something kind..."></textarea>
+  <div style="display:flex;justify-content:flex-end"><button class="big" id="rs">Reply</button></div></div>`;
+}
+
+function render(){
+  left(); right();
+  const main=document.getElementById("main");
+  main.innerHTML = state.open ? detail(state.open) : list();
+  main.querySelectorAll("[data-p]").forEach(el=>el.onclick=()=>{state.open=+el.dataset.p;render();window.scrollTo(0,0);});
+  main.querySelectorAll("[data-s]").forEach(b=>b.onclick=e=>{e.stopPropagation();state.sort=b.dataset.s;render();});
+  main.querySelectorAll("[data-v]").forEach(b=>b.onclick=e=>{
+    e.stopPropagation(); const p=posts.find(x=>x.id===+b.dataset.v);
+    p.mine = p.mine>0 ? 0 : 1; p.votes += p.mine>0 ? 1 : -1; render();
+  });
+  const back=document.getElementById("back"); if(back) back.onclick=()=>{state.open=null;render();};
+  const rs=document.getElementById("rs"); if(rs) rs.onclick=()=>{
+    const p=posts.find(x=>x.id===state.open);
+    const by=document.getElementById("rn").value.trim()||"guest";
+    const text=document.getElementById("rt").value.trim(); if(!text) return flash("Write something first!");
+    if(!PEOPLE[by]) PEOPLE[by]={role:"new",label:"Newcomer",c:"#ffb36b"};
+    p.replies.push({by,text}); flash("Reply posted!"); render();
+  };
+}
+
+function flash(t){const el=document.getElementById("toast");el.textContent=t;el.style.display="block";setTimeout(()=>el.style.display="none",2000);}
+
+const modal=document.getElementById("modal");
+document.getElementById("newBtn").onclick=()=>{
+  document.getElementById("mRoom").innerHTML=ROOMS.filter(r=>r.id!=="all").map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join("");
+  modal.classList.add("open");
+};
+document.getElementById("mCancel").onclick=()=>modal.classList.remove("open");
+document.getElementById("mPost").onclick=()=>{
+  const title=document.getElementById("mTitle").value.trim();
+  const body=document.getElementById("mBody").value.trim();
+  const by=document.getElementById("mName").value.trim()||"guest";
+  if(!title||!body) return flash("Title and message needed!");
+  if(!PEOPLE[by]) PEOPLE[by]={role:"new",label:"Newcomer",c:"#ffb36b"};
+  posts.unshift({id:nextId++,room:document.getElementById("mRoom").value,title,body,by,votes:0,mine:0,replies:[]});
+  ["mTitle","mBody","mName"].forEach(i=>document.getElementById(i).value="");
+  modal.classList.remove("open"); state.room="all"; state.sort="new"; state.open=null; render(); flash("Posted! Thanks for sharing.");
+};
+document.getElementById("home").onclick=()=>{state={room:"all",sort:"hot",q:"",open:null};document.getElementById("q").value="";render();};
+document.getElementById("q").oninput=e=>{state.q=e.target.value.toLowerCase().trim();state.open=null;render();};
+render();
+</script>
+</body>
+</html>

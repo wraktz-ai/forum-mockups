@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Baseplate Gazette — Forums</title>
+<style>
+  :root{--paper:#fbf8f1;--ink:#16130e;--rule:#1d1a14;--red:#b3261e;--blue:#1b4f8a;--gray:#6f6a5f;--gold:#c99a2e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Georgia","Cambria",serif}
+  .masthead{text-align:center;border-bottom:4px double var(--rule);padding:18px 20px 10px}
+  .masthead .dateline{display:flex;justify-content:space-between;font:italic 13px Georgia,serif;color:var(--gray)}
+  .masthead h1{font:900 56px "Playfair Display","Georgia",serif;letter-spacing:-1px;margin:6px 0 4px}
+  .masthead .tag{font:700 12px Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--red)}
+  nav{display:flex;justify-content:center;gap:0;border-bottom:1px solid var(--rule)}
+  nav button{background:none;border:0;font:700 14px Arial,sans-serif;text-transform:uppercase;letter-spacing:1px;padding:12px 18px;cursor:pointer;color:var(--ink)}
+  nav button.on,nav button:hover{color:var(--red);box-shadow:inset 0 -3px 0 var(--red)}
+  .wrap{display:grid;grid-template-columns:1fr 300px;gap:30px;max-width:1180px;margin:24px auto;padding:0 20px}
+  .lead{border-bottom:1px solid var(--rule);padding-bottom:18px;margin-bottom:18px}
+  .kicker{font:700 12px Arial,sans-serif;color:var(--red);text-transform:uppercase;letter-spacing:2px}
+  .lead h2{font:800 38px Georgia,serif;margin:6px 0 10px;line-height:1.1}
+  .lead p{font-size:18px;line-height:1.6;margin:0 0 8px}
+  .byline{font:italic 14px Georgia,serif;color:var(--gray)}
+  .item{padding:14px 0;border-bottom:1px dotted #0004;cursor:pointer}
+  .item:hover h3{text-decoration:underline}
+  .item h3{margin:4px 0;font:700 22px Georgia,serif}
+  .item .meta{font:13px Arial,sans-serif;color:var(--gray)}
+  .badge{font:700 10px Arial,sans-serif;text-transform:uppercase;letter-spacing:1px;padding:2px 6px;border:1px solid currentColor;margin-left:6px;vertical-align:middle}
+  .editor{color:var(--red)}.columnist{color:var(--blue)}.contrib{color:#2e6b3a}.reader{color:var(--gray)}
+  aside h4{font:800 13px Arial,sans-serif;text-transform:uppercase;letter-spacing:2px;border-bottom:3px solid var(--rule);padding-bottom:6px;margin:0 0 12px}
+  aside .box{border:1px solid var(--rule);padding:14px;margin-bottom:20px;font-size:15px;line-height:1.5}
+  aside .staff{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dotted #0003}
+  .sq{width:36px;height:36px;display:grid;place-items:center;font:900 16px Georgia,serif;color:#fff;border-radius:2px}
+  .article{max-width:720px;margin:0 auto}
+  .article h1{font:800 44px Georgia,serif;line-height:1.1;margin:8px 0 12px}
+  .article .body{font-size:19px;line-height:1.75;white-space:pre-wrap}
+  .back{font:700 13px Arial,sans-serif;text-transform:uppercase;letter-spacing:1px;color:var(--blue);cursor:pointer;margin-bottom:10px;display:inline-block}
+  .comments{margin-top:34px;border-top:4px double var(--rule);padding-top:14px}
+  .comment{padding:12px 0;border-bottom:1px dotted #0003}
+  .comment .who{font:700 14px Arial,sans-serif}
+  .comment p{margin:6px 0 0;font-size:16px;line-height:1.5}
+  .form{margin-top:18px;background:#f1ebdb;padding:16px;border:1px solid var(--rule)}
+  .form input,.form textarea,.write input,.write textarea,.write select{width:100%;padding:9px;font:16px Georgia,serif;border:1px solid var(--rule);background:#fffdf7;margin:4px 0 12px}
+  .btn{background:var(--ink);color:var(--paper);border:0;padding:10px 18px;font:700 13px Arial,sans-serif;text-transform:uppercase;letter-spacing:1px;cursor:pointer}
+  .btn:hover{background:var(--red)}
+  .write{max-width:720px;margin:0 auto;border:2px solid var(--rule);padding:22px;background:#fffdf7}
+  .write label{font:700 12px Arial,sans-serif;text-transform:uppercase;letter-spacing:1px;color:var(--gray)}
+  .foot{text-align:center;font:italic 13px Georgia,serif;color:var(--gray);padding:24px;border-top:4px double var(--rule);margin-top:30px}
+  .ok{position:fixed;top:14px;right:14px;background:var(--ink);color:var(--paper);padding:10px 16px;font:14px Arial,sans-serif;display:none}
+  @media(max-width:880px){.wrap{grid-template-columns:1fr}.masthead h1{font-size:38px}}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="dateline"><span id="dl"></span><span>Community Edition &middot; Vol. 4</span></div>
+  <h1>The Baseplate Gazette</h1>
+  <div class="tag">Forums &amp; Discussion for Builders, Scripters and Players</div>
+</header>
+<nav id="nav"></nav>
+<div class="wrap">
+  <main id="main"></main>
+  <aside id="side"></aside>
+</div>
+<div class="foot">Letters to the editor welcome. Corrections run on page two. &copy; The Baseplate Gazette Community</div>
+<div class="ok" id="ok">Published to the Gazette.</div>
+
+<script>
+const ROLE={editor:["Editor","editor",'#b3261e'],columnist:["Columnist","columnist",'#1b4f8a'],contributor:["Contributor","contrib",'#2e6b3a'],reader:["Reader","reader",'#6f6a5f']};
+const STAFF={
+  "M. Ashgrove":"editor","Dana Pike":"columnist","Oskar Lind":"contributor","Noor Haddad":"contributor",
+  "reader_772":"reader","Felix Mott":"columnist","Juniper Vale":"editor"
+};
+const SECTIONS=[["front","Front Page"],["builds","Builds"],["scripting","Scripting"],["design","Game Design"],["letters","Letters"]];
+let articles=[
+ {id:1,sec:"front",head:"Season Four Rules Take Effect Monday",by:"M. Ashgrove",date:"Dec 24",lead:true,
+  dek:"New code of conduct clarifies trading rules, bans real-money swaps, and adds a faster appeal process.",
+  body:"Starting Monday, the forum will enforce a clearer set of community standards. Trading is limited to in-game items, and all appeals now receive a response within 72 hours.\n\nModerators say the goal is fewer arguments and more time spent building.",
+  replies:[{by:"Dana Pike",text:"Finally. The appeal timer alone is worth it."},{by:"reader_772",text:"What about trade-desk bots?"}]},
+ {id:2,sec:"builds",head:"Floating Castles: A Weekend Build Guide",by:"Dana Pike",date:"Dec 22",lead:false,
+  dek:"How to balance weight, lighting and part count on a skyline of islands.",
+  body:"Start with a single island that holds under 400 parts. Use a shared material palette and keep your lighting to two warm sources.\n\nAvoid decorative parts that touch the ground; they are the first things to lag on mobile.",
+  replies:[{by:"Noor Haddad",text:"Great tips on the palette. The two-light rule is a game-changer."}]},
+ {id:3,sec:"scripting",head:"Smooth Tweens Without the Stutter",by:"Oskar Lind",date:"Dec 20",lead:false,
+  dek:"A short tutorial on pooling tweens and avoiding per-frame allocations.",
+  body:"Create your TweenInfo once and reuse it. Cache the target instances and disconnect any listeners on cleanup.\n\nThe fastest scripts are the ones that do the least work every frame.",
+  replies:[]},
+ {id:4,sec:"design",head:"Why Round Two Should Be Shorter Than Round One",by:"Felix Mott",date:"Dec 18",lead:false,
+  dek:"Pacing notes from six playtest sessions and what the numbers said.",
+  body:"Players engage strongly for the first two minutes, then drift. Our fix was to shorten the second round and add an early reward.\n\nRetention moved from 41 percent to 58 percent in the next test.",
+  replies:[{by:"Juniper Vale",text:"Would love to see the raw numbers."}]},
+ {id:5,sec:"letters",head:"A Letter About Lag in Crowded Lobbies",by:"reader_772",date:"Dec 17",lead:false,
+  dek:"A reader asks whether servers can prioritize players who are moving.",
+  body:"When forty people spawn in one lobby, everything slows down. Could we have a priority queue for active movement?",
+  replies:[{by:"Oskar Lind",text:"A good question. We have a proposal in progress."}]},
+];
+let nextId=20, view={page:"front"}, nowDate=new Date();
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const roleOf=n=>ROLE[STAFF[n]||"reader"];
+const badge=n=>{const r=roleOf(n);return `<span class="badge ${r[1]}">${r[0]}</span>`};
+const sq=n=>`<div class="sq" style="background:${roleOf(n)[2]}">${esc(n.replace(/[^A-Za-z]/g,"")[0]||"?")}</div>`;
+const secName=k=>(SECTIONS.find(s=>s[0]===k)||[,k])[1];
+
+document.getElementById("dl").textContent=nowDate.toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+
+function nav(){
+  const items=[["front","Front Page"],["archive","Archive"],["staff","Staff"],["write","Write a Letter"]];
+  document.getElementById("nav").innerHTML=items.map(([k,l])=>`<button class="${view.page===k?"on":""}" data-p="${k}">${l}</button>`).join("");
+  document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{view={page:b.dataset.p};render();});
+}
+
+function frontPage(){
+  const lead=articles.find(a=>a.lead)||articles[0];
+  const rest=articles.filter(a=>a!==lead).sort((a,b)=>b.id-a.id);
+  return `<section class="lead" data-a="${lead.id}" style="cursor:pointer">
+    <div class="kicker">${esc(secName(lead.sec))}</div>
+    <h2>${esc(lead.head)}</h2>
+    <p>${esc(lead.dek)}</p>
+    <div class="byline">By ${esc(lead.by)} ${badge(lead.by)} &middot; ${lead.date} &middot; ${lead.replies.length} letters</div>
+  </section>
+  ${rest.map(a=>`<div class="item" data-a="${a.id}">
+    <div class="kicker">${esc(secName(a.sec))}</div>
+    <h3>${esc(a.head)}</h3>
+    <div class="meta">${esc(a.dek)}</div>
+    <div class="meta">By ${esc(a.by)} ${badge(a.by)} &middot; ${a.date} &middot; ${a.replies.length} letters</div>
+  </div>`).join("")}`;
+}
+
+function archive(){
+  return `<h2 style="font:800 30px Georgia,serif;margin-top:0">Archive by Section</h2>`+SECTIONS.map(([k,l])=>{
+    const list=articles.filter(a=>a.sec===k);
+    return `<h4 class="kicker" style="margin-top:20px;font-size:14px">${esc(l)} <span style="color:var(--gray)">(${list.length})</span></h4>`+
+      (list.length?list.map(a=>`<div class="item" data-a="${a.id}"><h3 style="font-size:19px">${esc(a.head)}</h3><div class="meta">${a.date} &middot; ${esc(a.by)}</div></div>`).join(""):`<div class="meta">No articles yet.</div>`);
+  }).join("");
+}
+
+function staff(){
+  return `<h2 style="font:800 30px Georgia,serif;margin-top:0">The Staff</h2>
+  <p class="byline">Who writes, edits and moderates the Gazette.</p>`+
+  Object.entries(STAFF).map(([n,r])=>`<div class="item" style="cursor:default;display:flex;gap:14px;align-items:center">${sq(n)}
+    <div><h3 style="margin:0;font-size:20px">${esc(n)}</h3><div class="meta">${badge(n)} &middot; ${articles.filter(a=>a.by===n).length} articles</div></div></div>`).join("")+
+  `<div class="box" style="margin-top:20px;border:1px solid var(--rule);padding:14px;font-size:15px">
+    <b>Editors</b> set the front page and handle appeals. <b>Columnists</b> write recurring opinion pieces. <b>Contributors</b> submit builds and tutorials. <b>Readers</b> send letters.</div>`;
+}
+
+function article(id){
+  const a=articles.find(x=>x.id===id); if(!a) return frontPage();
+  return `<span class="back" id="back">&larr; Back to the front page</span>
+  <div class="kicker">${esc(secName(a.sec))}</div>
+  <h1>${esc(a.head)}</h1>
+  <div class="byline" style="margin-bottom:18px">By ${esc(a.by)} ${badge(a.by)} &middot; ${a.date}</div>
+  <p style="font-size:21px;font-style:italic;margin-top:0">${esc(a.dek)}</p>
+  <div class="body">${esc(a.body)}</div>
+  <section class="comments"><h3 style="font:800 22px Georgia,serif;margin:0 0 6px">Letters (${a.replies.length})</h3>
+    ${a.replies.map(r=>`<div class="comment"><div class="who">${esc(r.by)} ${badge(r.by)}</div><p>${esc(r.text)}</p></div>`).join("")}
+    <div class="form"><label class="kicker" style="color:var(--gray)">Your name</label><input id="cn" maxlength="24"/>
+    <label class="kicker" style="color:var(--gray)">Your letter</label><textarea id="ct" rows="4"></textarea>
+    <button class="btn" id="cs">Send letter</button></div>
+  </section>`;
+}
+
+function writePage(){
+  return `<div class="write"><h2 style="font:800 30px Georgia,serif;margin-top:0">Write a Letter or Article</h2>
+  <label>Section</label><select id="ws">${SECTIONS.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join("")}</select>
+  <label>Headline</label><input id="wh" maxlength="90"/>
+  <label>Dek (one-sentence summary)</label><input id="wd" maxlength="140"/>
+  <label>Body</label><textarea id="wb" rows="8"></textarea>
+  <label>Byline</label><input id="wn" maxlength="24" placeholder="Your name"/>
+  <button class="btn" id="wsub">Publish</button></div>`;
+}
+
+function render(){
+  nav();
+  const main=document.getElementById("main");
+  let html="";
+  if(view.page==="front") html=frontPage();
+  else if(view.page==="archive") html=archive();
+  else if(view.page==="staff") html=staff();
+  else if(view.page==="write") html=writePage();
+  else if(view.page==="article") html=article(view.id);
+  main.innerHTML=html;
+  main.querySelectorAll("[data-a]").forEach(el=>el.onclick=()=>{view={page:"article",id:+el.dataset.a};render();window.scrollTo(0,0);});
+  const back=document.getElementById("back"); if(back) back.onclick=()=>{view={page:"front"};render();};
+  const cs=document.getElementById("cs"); if(cs) cs.onclick=()=>{
+    const a=articles.find(x=>x.id===view.id);
+    const by=document.getElementById("cn").value.trim()||"Anonymous reader";
+    const text=document.getElementById("ct").value.trim(); if(!text) return;
+    if(!STAFF[by]) STAFF[by]="reader";
+    a.replies.push({by,text}); flash("Letter sent."); render();
+  };
+  const ws=document.getElementById("wsub"); if(ws) ws.onclick=()=>{
+    const head=document.getElementById("wh").value.trim();
+    const body=document.getElementById("wb").value.trim();
+    const by=document.getElementById("wn").value.trim()||"Anonymous reader";
+    if(!head||!body) return flash("Headline and body are required.");
+    if(!STAFF[by]) STAFF[by]="reader";
+    articles.unshift({id:nextId++,sec:document.getElementById("ws").value,head,dek:document.getElementById("wd").value.trim()||head,by,date:"Today",lead:false,body,replies:[]});
+    view={page:"front"}; flash("Published to the Gazette."); render();
+  };
+  const side=document.getElementById("side");
+  const counts=SECTIONS.map(([k,l])=>`<div style="display:flex;justify-content:space-between;padding:4px 0"><span>${esc(l)}</span><b>${articles.filter(a=>a.sec===k).length}</b></div>`).join("");
+  side.innerHTML=`<h4>Today in the Gazette</h4>
+    <div class="box">${articles.length} articles &middot; ${articles.reduce((a,b)=>a+b.replies.length,0)} letters &middot; ${Object.keys(STAFF).length} contributors</div>
+    <h4>Sections</h4><div class="box">${counts}</div>
+    <h4>Masthead Staff</h4>${Object.entries(STAFF).slice(0,5).map(([n])=>`<div class="staff">${sq(n)}<div><b>${esc(n)}</b><div class="meta" style="font-size:13px">${badge(n)}</div></div></div>`).join("")}`;
+}
+function flash(t){const o=document.getElementById("ok");o.textContent=t;o.style.display="block";setTimeout(()=>o.style.display="none",2000);}
+
+nav(); render();
+</script>
+</body>
+</html>

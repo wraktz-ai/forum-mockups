@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brickyard Forums</title>
+<style>
+  :root{--bg:#0d0f14;--panel:#161a22;--panel2:#1d2330;--line:#2a3142;--text:#e6e9f2;--muted:#8a93a8;--accent:#00e5ff;--accent2:#ff3d7f;--gold:#ffc53d;--green:#3ddc84;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  header{display:flex;align-items:center;gap:16px;padding:14px 24px;background:var(--panel);border-bottom:2px solid var(--accent);position:sticky;top:0;z-index:5}
+  .logo{font-weight:800;font-size:22px;letter-spacing:1px;color:var(--accent);text-shadow:0 0 12px rgba(0,229,255,.5)}
+  .logo span{color:var(--accent2)}
+  header input{flex:1;max-width:420px;margin-left:auto;background:var(--bg);border:1px solid var(--line);color:var(--text);padding:9px 14px;border-radius:20px;outline:none}
+  header input:focus{border-color:var(--accent)}
+  .btn{background:var(--accent);color:#001318;border:0;padding:9px 16px;border-radius:8px;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+  .btn:hover{filter:brightness(1.1)}
+  .layout{display:grid;grid-template-columns:240px 1fr 260px;gap:18px;padding:18px 24px;max-width:1400px;margin:0 auto}
+  aside,.side-right{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;align-self:start}
+  h3.title{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:6px 4px 10px}
+  .cat{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:9px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+  .cat:hover,.cat.on{background:var(--panel2);color:var(--accent)}
+  .cat small{float:right;color:var(--muted)}
+  .stat{display:flex;justify-content:space-between;font-size:14px;padding:7px 4px;border-bottom:1px dashed var(--line)}
+  .stat b{color:var(--gold)}
+  .topic{display:grid;grid-template-columns:1fr 90px 90px;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:.15s}
+  .topic:hover{border-color:var(--accent);transform:translateX(3px)}
+  .topic h4{margin:0 0 6px;font-size:16px}
+  .meta{font-size:12px;color:var(--muted)}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;margin-right:6px;background:var(--panel2);border:1px solid var(--line)}
+  .tag.pin{color:var(--gold);border-color:var(--gold)}
+  .tag.lock{color:var(--accent2);border-color:var(--accent2)}
+  .num{text-align:center;font-size:18px;font-weight:700}
+  .num small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+  .role{font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:.5px}
+  .role.admin{background:#ff3d7f22;color:var(--accent2)}
+  .role.mod{background:#00e5ff22;color:var(--accent)}
+  .role.dev{background:#3ddc8422;color:var(--green)}
+  .role.member{background:#8a93a822;color:var(--muted)}
+  .role.newbie{background:#ffc53d22;color:var(--gold)}
+  .member-row{display:flex;align-items:center;gap:10px;padding:8px 4px;font-size:14px}
+  .avatar{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-weight:800;color:#001318}
+  .post{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:12px}
+  .post header{background:none;border:0;position:static;padding:0;margin-bottom:10px;gap:10px}
+  .post .body{line-height:1.6;color:#cdd3e0;white-space:pre-wrap}
+  .back{color:var(--accent);cursor:pointer;font-size:14px;margin-bottom:12px;display:inline-block}
+  textarea,select,.modal input,.modal select,.modal textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:inherit;margin-top:6px}
+  .modal-back{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20}
+  .modal-back.open{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:22px;width:min(520px,92vw)}
+  .modal label{font-size:13px;color:var(--muted);display:block;margin-bottom:12px}
+  .row{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+  .empty{color:var(--muted);text-align:center;padding:40px}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}.topic{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">BRICK<span>YARD</span></div>
+  <input id="search" placeholder="Search topics and members..." />
+  <button class="btn" id="newBtn">+ New Topic</button>
+</header>
+
+<div class="layout">
+  <aside>
+    <h3 class="title">Boards</h3>
+    <div id="cats"></div>
+    <h3 class="title" style="margin-top:18px">Staff Roles</h3>
+    <div class="meta" style="line-height:2">
+      <span class="role admin">Admin</span> Runs the site<br>
+      <span class="role mod">Mod</span> Keeps order<br>
+      <span class="role dev">Dev</span> Verified creator<br>
+      <span class="role member">Member</span> Regular user<br>
+      <span class="role newbie">Newbie</span> &lt; 30 days
+    </div>
+  </aside>
+
+  <main id="main"></main>
+
+  <div class="side-right">
+    <h3 class="title">Community Stats</h3>
+    <div id="stats"></div>
+    <h3 class="title" style="margin-top:18px">Members</h3>
+    <div id="members"></div>
+  </div>
+</div>
+
+<div class="modal-back" id="modal">
+  <div class="modal">
+    <h3 style="margin-top:0">Create a topic</h3>
+    <label>Board
+      <select id="nBoard"></select>
+    </label>
+    <label>Title
+      <input id="nTitle" maxlength="90" />
+    </label>
+    <label>Post
+      <textarea id="nBody" rows="6"></textarea>
+    </label>
+    <label>Author name
+      <input id="nAuthor" maxlength="20" placeholder="Your display name" />
+    </label>
+    <div class="row">
+      <button class="btn ghost" id="cancelNew">Cancel</button>
+      <button class="btn" id="submitNew">Publish</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ROLES = {
+  admin:{label:"Admin",cls:"admin",color:"#ff3d7f"},
+  mod:{label:"Mod",cls:"mod",color:"#00e5ff"},
+  dev:{label:"Dev",cls:"dev",color:"#3ddc84"},
+  member:{label:"Member",cls:"member",color:"#8a93a8"},
+  newbie:{label:"Newbie",cls:"newbie",color:"#ffc53d"}
+};
+const USERS = {
+  NeonWizard:{role:"admin"}, TurboTrowel:{role:"mod"}, PixelPatch:{role:"dev"},
+  CobaltKnight:{role:"member"}, LunaLego:{role:"dev"}, MossMaker:{role:"member"},
+  Zippy_Bricks:{role:"newbie"}, RustyRoll:{role:"mod"}
+};
+const BOARDS = [
+  {id:"all",name:"All Topics"},
+  {id:"announce",name:"Announcements"},
+  {id:"build",name:"Build Help"},
+  {id:"games",name:"Game Design"},
+  {id:"market",name:"Trading Post"},
+  {id:"offtopic",name:"Off Topic"}
+];
+let topics = [
+  {id:1,board:"announce",title:"Season 4 Rules and Code of Conduct",author:"NeonWizard",pinned:true,locked:false,views:4820,
+   body:"Welcome to Brickyard. Please read the updated rules before posting. Spam, harassment and trading real currency are not allowed.",
+   replies:[{author:"RustyRoll",text:"Thanks for the clear list. Glad the trading rules are spelled out now."},{author:"Zippy_Bricks",text:"Is there a guide for reporting posts?"}]},
+  {id:2,board:"announce",title:"Forum maintenance Sunday 2am UTC",author:"TurboTrowel",pinned:true,locked:true,views:1320,
+   body:"The forum will be read-only for 30 minutes during the upgrade. Thanks for your patience!",replies:[]},
+  {id:3,board:"build",title:"How do I smooth curved slopes without lag?",author:"Zippy_Bricks",pinned:false,locked:false,views:212,
+   body:"My hill has hundreds of tiny parts and my frame rate drops to 20 FPS. Any tips for optimizing?",
+   replies:[{author:"PixelPatch",text:"Use fewer wedges and a single mesh for the terrain. Check the performance tab first."},{author:"MossMaker",text:"Greedy meshing helped me a lot too."}]},
+  {id:4,board:"build",title:"Showcase: my floating castle (with rules)",author:"LunaLego",pinned:false,locked:false,views:980,
+   body:"Took three weeks. Everything is under 500 parts per island. Feedback welcome!",
+   replies:[{author:"CobaltKnight",text:"The bridge lighting is gorgeous."}]},
+  {id:5,board:"games",title:"Core loop feedback: is 3 minutes too long?",author:"PixelPatch",pinned:false,locked:false,views:446,
+   body:"Playtesters say the first round drags. Should I cut the tutorial or split it into two sessions?",
+   replies:[{author:"TurboTrowel",text:"Split it. Players drop off around the 2 minute mark in most games."}]},
+  {id:6,board:"games",title:"Looking for a scripter for a obby project",author:"CobaltKnight",pinned:false,locked:false,views:301,
+   body:"Paid in Robux is not allowed here, so this is for a revenue share. DM with examples.",replies:[]},
+  {id:7,board:"market",title:"[WTB] Old-school 2x4 tiles, bulk",author:"MossMaker",pinned:false,locked:false,views:88,
+   body:"Buying 200+ in any color. Post your price in the thread and include a screenshot of the stock.",replies:[]},
+  {id:8,board:"offtopic",title:"What music are you building to right now?",author:"RustyRoll",pinned:false,locked:false,views:640,
+   body:"Lo-fi, synthwave, or pure silence? Share your playlist.",
+   replies:[{author:"LunaLego",text:"Synthwave all the way."},{author:"NeonWizard",text:"Lo-fi with rain sounds."}]}
+];
+let nextId = 100;
+let activeBoard = "all", query = "", currentTopic = null;
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function roleOf(name){return ROLES[(USERS[name]||{}).role||"member"]}
+function badge(name){const r=roleOf(name);return `<span class="role ${r.cls}">${r.label}</span>`}
+function avatar(name){const r=roleOf(name);return `<div class="avatar" style="background:${r.color}">${esc(name[0].toUpperCase())}</div>`}
+function boardName(id){return (BOARDS.find(b=>b.id===id)||{}).name||id}
+
+function renderCats(){
+  document.getElementById("cats").innerHTML = BOARDS.map(b=>{
+    const n = b.id==="all"?topics.length:topics.filter(t=>t.board===b.id).length;
+    return `<button class="cat ${activeBoard===b.id?"on":""}" data-b="${b.id}">${esc(b.name)}<small>${n}</small></button>`;
+  }).join("");
+  document.querySelectorAll(".cat").forEach(el=>el.onclick=()=>{activeBoard=el.dataset.b;currentTopic=null;render();});
+}
+
+function renderStats(){
+  const replies = topics.reduce((a,t)=>a+t.replies.length,0);
+  const views = topics.reduce((a,t)=>a+t.views,0);
+  document.getElementById("stats").innerHTML = `
+    <div class="stat">Topics <b>${topics.length}</b></div>
+    <div class="stat">Replies <b>${replies}</b></div>
+    <div class="stat">Views <b>${views.toLocaleString()}</b></div>
+    <div class="stat">Members <b>${Object.keys(USERS).length}</b></div>`;
+  document.getElementById("members").innerHTML = Object.keys(USERS).map(n=>
+    `<div class="member-row">${avatar(n)}<div><div>${esc(n)}</div>${badge(n)}</div></div>`).join("");
+}
+
+function filtered(){
+  return topics.filter(t=>(activeBoard==="all"||t.board===activeBoard) &&
+    (!query || (t.title+" "+t.body+" "+t.author).toLowerCase().includes(query)))
+    .sort((a,b)=>(b.pinned-a.pinned)||b.id-a.id);
+}
+
+function renderList(){
+  const list = filtered();
+  const html = list.length ? list.map(t=>`
+    <div class="topic" data-id="${t.id}">
+      <div>
+        <h4>${t.pinned?'<span class="tag pin">PINNED</span>':""}${t.locked?'<span class="tag lock">LOCKED</span>':""}${esc(t.title)}</h4>
+        <div class="meta"><span class="tag">${esc(boardName(t.board))}</span>by ${esc(t.author)} ${badge(t.author)}</div>
+      </div>
+      <div class="num">${t.replies.length}<small>replies</small></div>
+      <div class="num">${t.views}<small>views</small></div>
+    </div>`).join("") : `<div class="empty">No topics match your filter.</div>`;
+  document.getElementById("main").innerHTML = `
+    <h2 style="margin:0 0 14px;color:var(--accent)">${esc(boardName(activeBoard))}</h2>${html}`;
+  document.querySelectorAll(".topic").forEach(el=>el.onclick=()=>openTopic(+el.dataset.id));
+}
+
+function openTopic(id){
+  const t = topics.find(x=>x.id===id); if(!t) return;
+  t.views++; currentTopic = id;
+  const replyBox = t.locked ? `<div class="empty">This topic is locked.</div>` : `
+    <div class="post">
+      <h4 style="margin-top:0">Reply</h4>
+      <input id="replyName" placeholder="Display name" maxlength="20" style="width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px;margin-bottom:8px"/>
+      <textarea id="replyText" rows="4" placeholder="Write your reply..."></textarea>
+      <div class="row"><button class="btn" id="sendReply">Post Reply</button></div>
+    </div>`;
+  document.getElementById("main").innerHTML = `
+    <span class="back" id="back">&larr; Back to ${esc(boardName(t.board))}</span>
+    <div class="post">
+      <header style="display:flex;align-items:center;gap:10px">${avatar(t.author)}<div><b>${esc(t.author)}</b> ${badge(t.author)}
+        <div class="meta">${esc(boardName(t.board))} &middot; ${t.views} views</div></div></header>
+      <h2 style="color:var(--gold);margin:12px 0 8px">${esc(t.title)}</h2>
+      <div class="body">${esc(t.body)}</div>
+    </div>
+    ${t.replies.map(r=>`<div class="post"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">${avatar(r.author)}<b>${esc(r.author)}</b> ${badge(r.author)}</div><div class="body">${esc(r.text)}</div></div>`).join("")}
+    ${replyBox}`;
+  document.getElementById("back").onclick=()=>{currentTopic=null;render();};
+  const send = document.getElementById("sendReply");
+  if(send) send.onclick=()=>{
+    const name=document.getElementById("replyName").value.trim()||"Guest";
+    const text=document.getElementById("replyText").value.trim();
+    if(!text) return;
+    t.replies.push({author:name,text}); USERS[name]=USERS[name]||{role:"newbie"};
+    openTopic(id); renderCats(); renderStats();
+  };
+}
+
+function render(){
+  renderCats(); renderStats();
+  if(currentTopic) openTopic(currentTopic); else renderList();
+}
+
+document.getElementById("search").oninput=e=>{query=e.target.value.toLowerCase().trim();currentTopic=null;renderList();};
+
+const modal=document.getElementById("modal");
+document.getElementById("newBtn").onclick=()=>{
+  document.getElementById("nBoard").innerHTML=BOARDS.filter(b=>b.id!=="all").map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("");
+  modal.classList.add("open");
+};
+document.getElementById("cancelNew").onclick=()=>modal.classList.remove("open");
+document.getElementById("submitNew").onclick=()=>{
+  const title=document.getElementById("nTitle").value.trim();
+  const body=document.getElementById("nBody").value.trim();
+  const author=document.getElementById("nAuthor").value.trim()||"Guest";
+  if(!title||!body) return;
+  USERS[author]=USERS[author]||{role:"newbie"};
+  topics.unshift({id:nextId++,board:document.getElementById("nBoard").value,title,body,author,pinned:false,locked:false,views:0,replies:[]});
+  ["nTitle","nBody","nAuthor"].forEach(i=>document.getElementById(i).value="");
+  modal.classList.remove("open"); activeBoard="all"; currentTopic=null; render();
+};
+render();
+</script>
+</body>
+</html>

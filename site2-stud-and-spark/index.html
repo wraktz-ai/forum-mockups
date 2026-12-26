@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stud &amp; Spark Community</title>
+<style>
+  :root{--ink:#1f2433;--muted:#6b7385;--bg:#f4f1ea;--card:#ffffff;--brand:#e4572e;--brand2:#2e86ab;--sun:#f3a712;--line:#e3dfd4;--ok:#2a9d8f;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,"Times New Roman",serif;background:var(--bg);color:var(--ink)}
+  .top{background:var(--ink);color:#fff;display:flex;align-items:center;gap:22px;padding:0 28px;height:62px}
+  .brand{font-family:"Trebuchet MS",sans-serif;font-weight:800;font-size:20px;color:var(--sun)}
+  .tabs{display:flex;gap:4px;height:100%}
+  .tabs button{background:none;border:0;color:#cfd4e0;font:600 14px "Trebuchet MS",sans-serif;padding:0 14px;cursor:pointer;border-bottom:3px solid transparent}
+  .tabs button.on,.tabs button:hover{color:#fff;border-bottom-color:var(--brand)}
+  .grow{flex:1}
+  .search{background:#ffffff1a;border:0;color:#fff;padding:8px 14px;border-radius:6px;width:240px;font-family:inherit}
+  .search::placeholder{color:#aeb5c6}
+  .hero{background:linear-gradient(120deg,var(--brand),var(--sun));color:#fff;padding:40px 28px}
+  .hero h1{margin:0 0 8px;font-size:34px}
+  .hero p{margin:0;max-width:640px;opacity:.95;font-size:17px}
+  .wrap{max-width:1160px;margin:26px auto;padding:0 20px}
+  .boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-bottom:28px}
+  .board{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;cursor:pointer;border-top:4px solid var(--c);transition:.15s;box-shadow:0 1px 0 #0001}
+  .board:hover{transform:translateY(-3px);box-shadow:0 8px 20px #0001}
+  .board h3{margin:0 0 6px;font-family:"Trebuchet MS",sans-serif}
+  .board p{margin:0;color:var(--muted);font-size:14px}
+  .board .count{margin-top:12px;font:700 13px "Trebuchet MS",sans-serif;color:var(--c)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .panel-h{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#faf8f3}
+  .panel-h h2{margin:0;font-size:20px}
+  .row{display:grid;grid-template-columns:44px 1fr 110px;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);align-items:center;cursor:pointer}
+  .row:last-child{border-bottom:0}
+  .row:hover{background:#faf8f3}
+  .ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 18px "Trebuchet MS",sans-serif}
+  .row h4{margin:0 0 4px;font-size:16px}
+  .by{font-size:13px;color:var(--muted)}
+  .chip{font:700 11px "Trebuchet MS",sans-serif;text-transform:uppercase;letter-spacing:.6px;padding:3px 8px;border-radius:4px;color:#fff;margin-left:6px;vertical-align:middle}
+  .admin{background:#c1121f}.moderator{background:#7b2cbf}.creator{background:var(--ok)}.regular{background:#8d99ae}.new{background:var(--sun);color:var(--ink)}
+  .stat{text-align:center;font-size:13px;color:var(--muted)}
+  .stat b{display:block;font-size:20px;color:var(--ink)}
+  .btn{background:var(--brand);color:#fff;border:0;padding:10px 18px;border-radius:6px;font:700 14px "Trebuchet MS",sans-serif;cursor:pointer}
+  .btn.alt{background:var(--brand2)}
+  .crumb{font:14px "Trebuchet MS",sans-serif;color:var(--muted);margin-bottom:14px;cursor:pointer}
+  .crumb:hover{color:var(--brand)}
+  .thread{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:14px}
+  .thread .who{display:flex;align-items:center;gap:10px;font-family:"Trebuchet MS",sans-serif;margin-bottom:12px}
+  .thread .text{line-height:1.7;font-size:17px;white-space:pre-wrap}
+  .reply-box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+  .reply-box textarea,.reply-box input,.form input,.form textarea,.form select{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;font:15px Georgia,serif;margin:6px 0 12px;background:#fffdfa}
+  .form{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px;max-width:640px;margin:0 auto}
+  .form label{font:600 13px "Trebuchet MS",sans-serif;color:var(--muted)}
+  .sub{font-size:13px;color:var(--muted);margin-top:4px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:8px;display:none;font:14px "Trebuchet MS",sans-serif}
+  footer{text-align:center;color:var(--muted);font:13px "Trebuchet MS",sans-serif;padding:30px}
+</style>
+</head>
+<body>
+<nav class="top">
+  <div class="brand">Stud &amp; Spark</div>
+  <div class="tabs" id="tabs"></div>
+  <div class="grow"></div>
+  <input class="search" id="q" placeholder="Search posts..." />
+</nav>
+
+<section class="hero" id="hero">
+  <h1>Build it. Break it. Share it.</h1>
+  <p>Stud &amp; Spark is a friendly place for builders, scripters and game designers. Pick a board below and jump in.</p>
+</section>
+
+<div class="wrap" id="app"></div>
+<footer>Be kind, credit your sources, and keep trades honest. &middot; Stud &amp; Spark Community</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const ROLE_CHIP = {admin:["Admin","admin"],moderator:["Moderator","moderator"],creator:["Creator","creator"],regular:["Member","regular"],new:["New","new"]};
+const MEMBERS = {
+  Sparkplug:"admin", Quillmaster:"moderator", Ember_Fox:"creator", Bolt_and_Nut:"regular",
+  DriftDesigner:"creator", Tinyhands:"new", Pebble_Dev:"regular"
+};
+const BOARDS = [
+  {id:"help",name:"Help & Builds",desc:"Ask questions and share your builds.",color:"#e4572e"},
+  {id:"scripting",name:"Scripting Corner",desc:"Code snippets, bugs and tutorials.",color:"#2e86ab"},
+  {id:"design",name:"Game Design",desc:"Mechanics, pacing and playtest notes.",color:"#7b2cbf"},
+  {id:"trade",name:"Marketplace",desc:"Buy, sell and collaborate. No real-money trades.",color:"#2a9d8f"},
+  {id:"news",name:"News & Events",desc:"Updates, contests and community announcements.",color:"#f3a712"}
+];
+let threads = [
+  {id:1,board:"news",title:"Spring Build Contest is open!",by:"Sparkplug",body:"Theme: Floating Gardens. Submit by April 30. Judges are announced next week.",replies:[{by:"Ember_Fox",text:"Already working on mine!"},{by:"Tinyhands",text:"Is there a size limit?"}],pinned:true},
+  {id:2,board:"help",title:"My staircase keeps clipping through the wall",by:"Tinyhands",body:"I used the grid snap but the steps still look off at the top. Screenshot attached (imagine it).",replies:[{by:"Bolt_and_Nut",text:"Check that your step height matches the rise, usually 0.5 studs."}],pinned:false},
+  {id:3,board:"scripting",title:"Tutorial: a simple coin pickup with TweenService",by:"Pebble_Dev",body:"Here is a 20-line pickup that spins, shrinks, and gives a point. Works on mobile too.",replies:[{by:"Quillmaster",text:"Nice and clean. Maybe add a debounce so it cannot fire twice."},{by:"Ember_Fox",text:"Added the debounce, thanks!"}],pinned:false},
+  {id:4,board:"design",title:"Is a 90-second round too short for a survival game?",by:"DriftDesigner",body:"Playtesters want longer rounds but the lobby takes time. Ideas welcome.",replies:[],pinned:false},
+  {id:5,board:"trade",title:"Offering free build reviews for 1 week",by:"Ember_Fox",body:"I review layouts, lighting and terrain. Reply with a screenshot and a short description.",replies:[{by:"Bolt_and_Nut",text:"Sent you a DM with my castle!"}],pinned:false},
+  {id:6,board:"help",title:"Best way to store player data safely?",by:"Bolt_and_Nut",body:"I keep losing saves when the server shuts down. Any guidance on retries?",replies:[{by:"Sparkplug",text:"Use a retry loop with backoff and always save on PlayerRemoving."}],pinned:false}
+];
+let nextId=50, view={name:"home"}, query="";
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chip=n=>{const [label,cls]=ROLE_CHIP[MEMBERS[n]||"regular"];return `<span class="chip ${cls}">${label}</span>`};
+const colorFor=n=>["#e4572e","#2e86ab","#7b2cbf","#2a9d8f","#f3a712","#c1121f"][[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%6];
+const boardOf=id=>BOARDS.find(b=>b.id===id);
+
+function tabs(){
+  const items=[["home","Home"],["boards","All Boards"],["members","Members"],["new","Start a Thread"]];
+  document.getElementById("tabs").innerHTML=items.map(([k,l])=>
+    `<button class="${view.name===k?"on":""}" data-k="${k}">${l}</button>`).join("");
+  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{view={name:b.dataset.k};render();});
+}
+
+function home(){
+  document.getElementById("hero").style.display="block";
+  return `
+  <h2 style="font-family:'Trebuchet MS',sans-serif">Boards</h2>
+  <div class="boards">${BOARDS.map(b=>`
+    <div class="board" style="--c:${b.color}" data-board="${b.id}">
+      <h3 style="color:${b.color}">${esc(b.name)}</h3><p>${esc(b.desc)}</p>
+      <div class="count">${threads.filter(t=>t.board===b.id).length} threads</div>
+    </div>`).join("")}
+  </div>
+  ${feed("Latest threads", threads.slice().sort((a,b)=>b.id-a.id).slice(0,4))}`;
+}
+
+function feed(title, list){
+  const q=query;
+  const items=list.filter(t=>!q||(t.title+t.body).toLowerCase().includes(q));
+  return `<div class="panel" style="margin-bottom:20px">
+    <div class="panel-h"><h2>${esc(title)}</h2><span class="sub">${items.length} shown</span></div>
+    ${items.length?items.map(t=>`
+    <div class="row" data-thread="${t.id}">
+      <div class="ico" style="background:${colorFor(t.by)}">${esc(t.by[0].toUpperCase())}</div>
+      <div><h4>${t.pinned?"📌 ":""}${esc(t.title)}</h4>
+        <div class="by">${esc(boardOf(t.board).name)} &middot; started by <b>${esc(t.by)}</b> ${chip(t.by)}</div></div>
+      <div class="stat"><b>${t.replies.length}</b>replies</div>
+    </div>`).join(""):`<div class="row"><div></div><div class="by">Nothing matches your search yet.</div><div></div></div>`}
+  </div>`;
+}
+
+function boardsPage(){
+  return BOARDS.map(b=>feed(b.name, threads.filter(t=>t.board===b.id))).join("");
+}
+
+function membersPage(){
+  return `<div class="panel"><div class="panel-h"><h2>Members</h2><span class="sub">${Object.keys(MEMBERS).length} people</span></div>
+  ${Object.keys(MEMBERS).map(n=>`<div class="row" style="cursor:default">
+    <div class="ico" style="background:${colorFor(n)}">${esc(n[0])}</div>
+    <div><h4>${esc(n)}</h4><div class="by">${threads.filter(t=>t.by===n).length} threads started</div></div>
+    <div>${chip(n)}</div></div>`).join("")}</div>
+  <p class="sub" style="margin-top:16px">Roles: <b>Admin</b> runs the forum, <b>Moderator</b> keeps things friendly, <b>Creator</b> is a verified builder, <b>Member</b> is a regular, and <b>New</b> is for accounts under 30 days.</p>`;
+}
+
+function threadPage(id){
+  const t=threads.find(x=>x.id===id); if(!t) return home();
+  return `<div class="crumb" id="back">&larr; Back to ${esc(boardOf(t.board).name)}</div>
+  <div class="thread">
+    <div class="who"><div class="ico" style="background:${colorFor(t.by)}">${esc(t.by[0])}</div>
+      <div><b>${esc(t.by)}</b> ${chip(t.by)}<div class="sub">${esc(boardOf(t.board).name)}</div></div></div>
+    <h2 style="margin-top:0">${esc(t.title)}</h2>
+    <div class="text">${esc(t.body)}</div>
+  </div>
+  <h3 style="font-family:'Trebuchet MS',sans-serif">${t.replies.length} replies</h3>
+  ${t.replies.map(r=>`<div class="thread" style="padding:16px"><div class="who"><div class="ico" style="background:${colorFor(r.by);width:34px;height:34px;font-size:14px">${esc(r.by[0])}</div><b>${esc(r.by)}</b> ${chip(r.by)}</div><div class="text" style="font-size:15px">${esc(r.text)}</div></div>`).join("")}
+  <div class="reply-box">
+    <label class="sub">Your name</label><input id="rn" maxlength="24" placeholder="Display name"/>
+    <label class="sub">Reply</label><textarea id="rt" rows="4"></textarea>
+    <button class="btn alt" id="rs">Post reply</button>
+  </div>`;
+}
+
+function newPage(){
+  return `<div class="form"><h2 style="margin-top:0">Start a thread</h2>
+  <label>Board</label><select id="nb">${BOARDS.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("")}</select>
+  <label>Title</label><input id="nt" maxlength="90"/>
+  <label>Body</label><textarea id="nbody" rows="7"></textarea>
+  <label>Your name</label><input id="na" maxlength="24" placeholder="Display name"/>
+  <p class="sub">Be respectful. Keep trades free of real-money exchanges.</p>
+  <button class="btn" id="ns">Publish thread</button></div>`;
+}
+
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2200);}
+
+function bind(){
+  document.querySelectorAll("[data-board]").forEach(el=>el.onclick=()=>{view={name:"board",id:el.dataset.board};render();});
+  document.querySelectorAll("[data-thread]").forEach(el=>el.onclick=()=>{view={name:"thread",id:+el.dataset.thread};render();});
+  const back=document.getElementById("back"); if(back) back.onclick=()=>{view={name:"home"};render();};
+  const rs=document.getElementById("rs"); if(rs) rs.onclick=()=>{
+    const t=threads.find(x=>x.id===view.id);
+    const by=document.getElementById("rn").value.trim()||"Guest";
+    const text=document.getElementById("rt").value.trim(); if(!text) return;
+    if(!MEMBERS[by]) MEMBERS[by]="new";
+    t.replies.push({by,text}); toast("Reply posted!"); render();
+  };
+  const ns=document.getElementById("ns"); if(ns) ns.onclick=()=>{
+    const title=document.getElementById("nt").value.trim(), body=document.getElementById("nbody").value.trim();
+    const by=document.getElementById("na").value.trim()||"Guest";
+    if(!title||!body) return toast("Add a title and body first.");
+    if(!MEMBERS[by]) MEMBERS[by]="new";
+    threads.push({id:nextId++,board:document.getElementById("nb").value,title,body,by,replies:[],pinned:false});
+    view={name:"home"}; toast("Thread published!"); render();
+  };
+}
+
+function render(){
+  tabs();
+  const app=document.getElementById("app");
+  const hero=document.getElementById("hero");
+  hero.style.display=view.name==="home"?"block":"none";
+  if(view.name==="home") app.innerHTML=home();
+  else if(view.name==="board"){const b=boardOf(view.id);app.innerHTML=`<h2 style="font-family:'Trebuchet MS',sans-serif;color:${b.color}">${esc(b.name)}</h2><p class="sub">${esc(b.desc)}</p>${feed("Threads", threads.filter(t=>t.board===b.id))}`;}
+  else if(view.name==="boards") app.innerHTML=boardsPage();
+  else if(view.name==="members") app.innerHTML=membersPage();
+  else if(view.name==="thread") app.innerHTML=threadPage(view.id);
+  else if(view.name==="new") app.innerHTML=newPage();
+  bind();
+}
+
+document.getElementById("q").oninput=e=>{query=e.target.value.toLowerCase().trim();if(view.name==="home"||view.name==="boards")render();};
+render();
+</script>
+</body>
+</html>

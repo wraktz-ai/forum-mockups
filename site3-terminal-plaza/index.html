@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TERMINAL//Plaza</title>
+<style>
+  :root{--fg:#7CFF6B;--dim:#3c8a33;--hi:#eaffea;--amber:#ffb000;--red:#ff5566;--bg:#050805;--panel:#0a120a}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(ellipse at top,#0b170b,#000 70%);color:var(--fg);font-family:Consolas,"Courier New",monospace;font-size:15px;line-height:1.5;overflow:hidden}
+  body::after{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,#0000 0 2px,#0004 2px 3px);pointer-events:none}
+  .screen{height:100vh;display:grid;grid-template-rows:auto 1fr auto;padding:14px 18px;gap:10px}
+  .hdr{display:flex;justify-content:space-between;border-bottom:1px dashed var(--dim);padding-bottom:6px;color:var(--hi)}
+  .hdr b{color:var(--amber)}
+  .main{display:grid;grid-template-columns:260px 1fr;gap:14px;min-height:0}
+  .pane{border:1px solid var(--dim);background:var(--panel);padding:12px;overflow:auto;min-height:0}
+  .pane h3{margin:0 0 8px;color:var(--amber);font-size:14px;letter-spacing:1px}
+  .pane::-webkit-scrollbar{width:8px}.pane::-webkit-scrollbar-thumb{background:var(--dim)}
+  .menu a{display:block;color:var(--fg);text-decoration:none;padding:3px 6px;cursor:pointer}
+  .menu a:hover,.menu a.on{background:var(--fg);color:#000}
+  .row{padding:6px 8px;border-bottom:1px dotted #2a4a2a;cursor:pointer;display:flex;gap:10px}
+  .row:hover{background:#12230f}
+  .row .id{color:var(--dim);min-width:44px}
+  .row .ttl{flex:1;color:var(--hi)}
+  .row .pin{color:var(--amber)}
+  .row .lk{color:var(--red)}
+  .row .cnt{color:var(--dim);min-width:70px;text-align:right}
+  .tag{color:#000;background:var(--fg);padding:0 5px;font-size:12px;margin-right:6px}
+  .tag.admin{background:var(--red);color:#fff}.tag.op{background:var(--amber)}.tag.dev{background:#5ad0ff}.tag.user{background:var(--dim);color:#fff}.tag.new{background:#fff;color:#000}
+  .post{border:1px solid var(--dim);padding:12px;margin-bottom:12px;background:#060c06}
+  .post .meta{color:var(--dim);margin-bottom:8px;font-size:13px}
+  .post pre{margin:0;white-space:pre-wrap;font-family:inherit;color:#c7f5c0}
+  .cmd{border-top:1px solid var(--dim);padding-top:8px;display:flex;gap:8px;align-items:center}
+  .cmd .prompt{color:var(--amber)}
+  .cmd input{flex:1;background:transparent;border:0;color:var(--hi);font:inherit;outline:none;caret-color:var(--fg)}
+  .out{color:var(--fg);white-space:pre-wrap;margin-top:6px;max-height:140px;overflow:auto}
+  .blink{animation:b 1s steps(2) infinite}@keyframes b{to{visibility:hidden}}
+  .hint{color:var(--dim);font-size:13px}
+  .box{border:1px solid var(--amber);padding:12px;color:var(--amber);margin-bottom:12px}
+  .btn{background:transparent;color:var(--fg);border:1px solid var(--fg);padding:5px 12px;font:inherit;cursor:pointer;margin-top:8px}
+  .btn:hover{background:var(--fg);color:#000}
+  input.field,textarea.field{width:100%;background:#000;color:var(--hi);border:1px solid var(--dim);font:inherit;padding:6px;margin:4px 0 10px;outline:none}
+  textarea.field{min-height:90px}
+  @media(max-width:800px){.main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="hdr"><span><b>TERMINAL//PLAZA</b> &nbsp;community board v2.6</span><span id="clock"></span></div>
+
+  <div class="main">
+    <div class="pane">
+      <h3>MENU</h3>
+      <div class="menu" id="menu"></div>
+      <h3 style="margin-top:18px">ROLES</h3>
+      <div class="hint">
+        <span class="tag admin">ADMIN</span> root access<br>
+        <span class="tag op">OP</span> moderator<br>
+        <span class="tag dev">DEV</span> verified creator<br>
+        <span class="tag user">USER</span> standard<br>
+        <span class="tag new">NEW</span> joined &lt;7 days
+      </div>
+      <h3 style="margin-top:18px">ONLINE</h3>
+      <div id="online" class="hint"></div>
+    </div>
+
+    <div class="pane" id="view"></div>
+  </div>
+
+  <div>
+    <div class="cmd"><span class="prompt" id="prompt">guest@plaza:~$</span><input id="cli" autocomplete="off" placeholder="type: help" /><span class="blink">&#9608;</span></div>
+    <div class="out" id="cliOut"></div>
+  </div>
+</div>
+
+<script>
+const ROLE={root:["ADMIN","admin"],op:["OP","op"],dev:["DEV","dev"],user:["USER","user"],new:["NEW","new"]};
+const PEOPLE={ root_zero:"root", vex_ops:"op", KernelKid:"dev", bitcrow:"user", nullsplit:"op", tinyfern:"new", ghostwire:"dev", retrosaur:"user" };
+const BOARDS={ general:"General", bugs:"Bug Reports", ideas:"Ideas & Feedback", showcase:"Showcase", trade:"Trade Desk" };
+let posts=[
+ {id:1,board:"general",title:"BOARD RULES - read before posting",by:"root_zero",pin:true,lock:false,views:912,body:"1. No spam.\n2. No doxxing.\n3. Keep bug reports to one thread per bug.\n4. Trade desk = free exchanges only.",replies:[{by:"vex_ops",text:"Rule 4 is going to be enforced hard. Reminder."}]},
+ {id:2,board:"bugs",title:"Crash when opening the inventory on mobile",by:"bitcrow",pin:false,lock:false,views:203,body:"Steps: 1) open menu 2) tap inventory 3) app closes.\nDevice: Android 14.",replies:[{by:"KernelKid",text:"Reproduced on my side. Filed as #114."},{by:"bitcrow",text:"Thanks! Waiting on the patch."}]},
+ {id:3,board:"ideas",title:"Idea: a read-only mode for lobbies",by:"tinyfern",pin:false,lock:false,views:76,body:"Let players watch a match without taking a slot. Useful for streams.",replies:[]},
+ {id:4,board:"showcase",title:"Built a working CRT monitor out of parts (with shader)",by:"ghostwire",pin:false,lock:false,views:1400,body:"Scanline shader is 40 lines. Source is in the thread. Enjoy the glow.",replies:[{by:"nullsplit",text:"This is so cool. Can you post the shader source?"},{by:"ghostwire",text:"Here it is, check the next message."}]},
+ {id:5,board:"trade",title:"SWAP: 3 spare terminal tiles for 2 blue ones",by:"retrosaur",pin:false,lock:false,views:55,body:"Free swap, no coins. Reply with a photo of the tiles you have.",replies:[]},
+ {id:6,board:"bugs",title:"Locked: duplicate of #2",by:"nullsplit",pin:false,lock:true,views:31,body:"Closing this. Please follow the original thread.",replies:[]},
+];
+let nextId=40, sel={view:"list",board:"all"}, cwd="guest@plaza:~$";
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tag=n=>{const [l,c]=ROLE[PEOPLE[n]||"user"];return `<span class="tag ${c}">${l}</span>`};
+const pad=(n,w=3)=>String(n).padStart(w,"0");
+
+function menu(){
+  const items=[["all","ls /all"],...Object.entries(BOARDS).map(([k,v])=>[k,"cd /"+k+"  # "+v]),["people","who --list"]];
+  document.getElementById("menu").innerHTML=items.map(([k,l])=>
+    `<a data-k="${k}" class="${sel.view==="list"&&sel.board===k||sel.view==="people"&&k==="people"?"on":""}">&gt; ${esc(l)}</a>`).join("");
+  document.querySelectorAll(".menu a").forEach(a=>a.onclick=()=>{
+    if(a.dataset.k==="people") sel={view:"people"}; else sel={view:"list",board:a.dataset.k};
+    render();
+  });
+  document.getElementById("online").innerHTML=Object.keys(PEOPLE).slice(0,6).map(n=>`${tag(n)}${esc(n)}`).join("<br>");
+}
+
+function list(){
+  const rows=posts.filter(p=>sel.board==="all"||p.board===sel.board).sort((a,b)=>(b.pin-a.pin)||b.id-a.id);
+  const head=`<div class="hint" style="margin-bottom:8px">${sel.board==="all"?"/all":"/"+sel.board} &mdash; ${rows.length} entries</div>`;
+  return head+(rows.length?rows.map(p=>`
+    <div class="row" data-id="${p.id}">
+      <span class="id">#${pad(p.id)}</span>
+      <span class="ttl">${p.pin?'<span class="pin">[PIN]</span> ':""}${p.lock?'<span class="lk">[LOCK]</span> ':""}${esc(p.title)}<br><span class="hint">${tag(p.by)}${esc(p.by)} &middot; ${esc(BOARDS[p.board])}</span></span>
+      <span class="cnt">${p.replies.length} rep / ${p.views} v</span>
+    </div>`).join(""):`<div class="hint">no entries.</div>`);
+}
+
+function thread(id){
+  const p=posts.find(x=>x.id===id); if(!p) return list();
+  p.views++;
+  return `<div class="hint" style="margin-bottom:8px;cursor:pointer" id="up">&lt;&lt; back to ${sel.board==="all"?"/all":"/"+sel.board}</div>
+  <div class="post"><div class="meta">#${pad(p.id)} &middot; ${tag(p.by)}${esc(p.by)} &middot; ${esc(BOARDS[p.board])}</div>
+    <div style="color:var(--amber);font-size:17px;margin-bottom:8px">${esc(p.title)}</div>
+    <pre>${esc(p.body)}</pre></div>
+  ${p.replies.map((r,i)=>`<div class="post" style="margin-left:24px"><div class="meta">reply ${i+1} &middot; ${tag(r.by)}${esc(r.by)}</div><pre>${esc(r.text)}</pre></div>`).join("")}
+  ${p.lock?`<div class="box">Thread locked. Replies are disabled.</div>`:`
+  <div><div class="hint">Reply as:</div><input class="field" id="rn" maxlength="20" placeholder="handle"/>
+  <textarea class="field" id="rt" placeholder="message..."></textarea>
+  <button class="btn" id="rs">[ send reply ]</button></div>`}`;
+}
+
+function people(){
+  return `<div class="hint" style="margin-bottom:8px">who --list (${Object.keys(PEOPLE).length} users)</div>`+
+   Object.entries(PEOPLE).map(([n,r])=>`<div class="row" style="cursor:default"><span class="id">${tag(n)}</span><span class="ttl">${esc(n)}</span><span class="cnt">${posts.filter(p=>p.by===n).length} posts</span></div>`).join("");
+}
+
+function render(){
+  menu();
+  const v=document.getElementById("view");
+  v.innerHTML = sel.view==="people"?people():sel.view==="thread"?thread(sel.id):list();
+  if(sel.view==="list") v.querySelectorAll(".row").forEach(r=>r.onclick=()=>{sel={view:"thread",id:+r.dataset.id};render();});
+  const up=document.getElementById("up"); if(up) up.onclick=()=>{sel={view:"list",board:"all"};render();};
+  const rs=document.getElementById("rs"); if(rs) rs.onclick=()=>{
+    const p=posts.find(x=>x.id===sel.id);
+    const by=document.getElementById("rn").value.trim()||"guest";
+    const text=document.getElementById("rt").value.trim(); if(!text) return;
+    if(!PEOPLE[by]) PEOPLE[by]="new";
+    p.replies.push({by,text}); render();
+  };
+}
+
+const CMDS={
+  help:()=>"commands: help | ls [board] | cd <board> | open <id> | new <board> \"title\" | who | clear",
+  who:()=>"users: "+Object.keys(PEOPLE).join(", "),
+  clear:()=>{cliOut("");return null;},
+};
+function cliOut(t){document.getElementById("cliOut").textContent=t;}
+document.getElementById("cli").addEventListener("keydown",e=>{
+  if(e.key!=="Enter") return;
+  const raw=e.target.value.trim(); e.target.value=""; if(!raw) return;
+  const [cmd,...rest]=raw.split(/\s+/); const arg=rest.join(" ");
+  let out;
+  if(CMDS[cmd]) out=CMDS[cmd]();
+  else if(cmd==="ls"){const b=arg&&BOARDS[arg]?arg:"all";sel={view:"list",board:b};render();out=`listed ${b}`;}
+  else if(cmd==="cd"){if(BOARDS[arg]){sel={view:"list",board:arg};render();out=`moved to /${arg}`;}else out=`cd: no such board '${arg}'`;}
+  else if(cmd==="open"){const id=+arg;if(posts.find(p=>p.id===id)){sel={view:"thread",id};render();out=`opened #${pad(id)}`;}else out=`open: no post #${arg}`;}
+  else if(cmd==="new"){const m=arg.match(/^(\S+)\s+"(.+)"$/);if(!m||!BOARDS[m[1]])out='usage: new <board> "title"';else{posts.unshift({id:nextId++,board:m[1],title:m[2],by:"guest",pin:false,lock:false,views:0,body:"(posted from terminal)",replies:[]});sel={view:"list",board:m[1]};render();out="post created";}}
+  else out=`${cmd}: command not found. try 'help'`;
+  if(out!==null) cliOut(`${cwd} ${raw}\n${out}`);
+});
+document.getElementById("prompt").textContent=cwd;
+setInterval(()=>document.getElementById("clock").textContent=new Date().toLocaleTimeString(),1000);
+render();
+</script>
+</body>
+</html>
